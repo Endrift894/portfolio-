@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #FFFFFF;
+  --color-ice: #F4F9FF;
+  --color-sky-soft: #E0F2FE;
+  --color-sky-line: #BAE6FD;
+  --color-sky-accent: #38BDF8;
+  --color-sky-ink: #0284C7;
+  --color-ink: #0F172A;
+  --color-ink-muted: #475569;
+
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FFFFFF;
+    color: #0F172A;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.sky-hero-wash {
+  background:
+    radial-gradient(52% 52% at 74% 46%, rgba(125, 211, 252, 0.28) 0%, rgba(224, 242, 254, 0.14) 48%, rgba(255, 255, 255, 0) 78%),
+    linear-gradient(180deg, #F8FCFF 0%, #FFFFFF 100%);
+}
+
+.mask-line {
+  overflow: hidden;
+  display: block;
+}
+
+@keyframes maskRise {
+  from {
+    transform: translateY(105%);
+    opacity: 0.01;
+  }
+  to {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+.mask-reveal-1 {
+  animation: maskRise 680ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+.mask-reveal-2 {
+  animation: maskRise 700ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.mask-reveal-3 {
+  animation: maskRise 700ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.mask-reveal-4 {
+  animation: maskRise 700ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask-reveal-1,
+  .mask-reveal-2,
+  .mask-reveal-3,
+  .mask-reveal-4 {
+    animation: none !important;
+  }
+}

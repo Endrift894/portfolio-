@@ -1,0 +1,38 @@
+{
+  "name": "portfolio-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "portfolio-backend-repo"
+  ],
+  "scripts": {
+    "dev": "tsx watch server.ts",
+    "build": "vite build && npm run build --workspace=portfolio-backend && tsc -p tsconfig.server.json --noEmit",
+    "start": "NODE_ENV=production tsx server.ts",
+    "lint": "tsc --noEmit && npm run typecheck --workspace=portfolio-backend",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspace=portfolio-backend",
+    "test": "npm run test --workspace=portfolio-backend"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^4.17.21",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "express": "^4.19.2",
+    "lucide-react": "^1.90.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
+    "vite": "^8.4.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.3"
+  }
+}

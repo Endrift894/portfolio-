@@ -1,0 +1,592 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[YOUR NAME] — Midnight Forest</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'forest': '#17231F',
+            'forest-deep': '#101916',
+            'forest-surface': '#1E2E29',
+            'stone': '#D9D5C9',
+            'stone-muted': '#A8A59B',
+            'sage': '#91A99A',
+            'sage-dim': '#5E7568',
+          },
+          fontFamily: {
+            'display': ['"Space Grotesk"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'mono': ['"IBM Plex Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '500' }],
+            'display-lg': ['46px', { lineHeight: '52px', letterSpacing: '-1.1px', fontWeight: '500' }],
+            'headline-md': ['26px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '400' }],
+            'title-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+            'body-lg': ['18px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '400' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    .forest-atmosphere {
+      background:
+        radial-gradient(60% 55% at 74% 34%, rgba(145, 169, 154, 0.09) 0%, rgba(23, 35, 31, 0) 70%),
+        radial-gradient(55% 65% at 20% 75%, rgba(30, 46, 41, 0.65) 0%, rgba(16, 25, 22, 0.94) 100%);
+    }
+
+    /* Mask-based typography reveal */
+    .mask-line {
+      overflow: hidden;
+      display: block;
+    }
+    @keyframes maskRise {
+      from {
+        transform: translateY(105%);
+        opacity: 0.01;
+      }
+      to {
+        transform: translateY(0%);
+        opacity: 1;
+      }
+    }
+    .mask-reveal-1 { animation: maskRise 680ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both; }
+    .mask-reveal-2 { animation: maskRise 700ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+    .mask-reveal-3 { animation: maskRise 700ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both; }
+    .mask-reveal-4 { animation: maskRise 700ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both; }
+
+    /* Spatial Interest Node (borderless editorial anchor) */
+    .interest-anchor {
+      transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease-out;
+    }
+    .interest-anchor .interest-detail {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease-out;
+    }
+    .interest-anchor.is-active .interest-detail,
+    .interest-anchor:hover .interest-detail,
+    .interest-anchor:focus-visible .interest-detail {
+      max-height: 140px;
+      opacity: 1;
+    }
+    .interest-anchor.is-active,
+    .interest-anchor:hover {
+      transform: translateX(6px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .mask-reveal-1, .mask-reveal-2, .mask-reveal-3, .mask-reveal-4 {
+        animation: none !important;
+      }
+      .interest-anchor, .interest-anchor .interest-detail {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-forest text-stone font-body antialiased selection:bg-sage selection:text-forest overflow-x-hidden">
+
+  <!-- Continuous 3D WebGL Architectural Environment -->
+  <div class="fixed inset-0 z-0 forest-atmosphere" aria-hidden="true">
+    <canvas id="midnight-forest-canvas" class="w-full h-full block"></canvas>
+  </div>
+
+  <!-- Minimal Floating Navigation -->
+  <header class="fixed top-0 left-0 right-0 z-40 pointer-events-none">
+    <div class="max-w-[1200px] mx-auto px-8 py-6 flex items-center justify-between">
+      <a href="#scene-01" class="pointer-events-auto inline-flex items-center gap-3 text-stone hover:text-sage transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage rounded">
+        <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+        <span class="font-display text-body-md tracking-tight">[YOUR NAME]</span>
+      </a>
+
+      <nav aria-label="Spatial scenes" class="pointer-events-auto flex items-center gap-7">
+        <a href="#scene-01" data-nav-scene="01" class="nav-link font-body text-body-sm text-sage transition-colors duration-200">Entrance</a>
+        <a href="#scene-02" data-nav-scene="02" class="nav-link font-body text-body-sm text-stone-muted hover:text-stone transition-colors duration-200">About</a>
+        <a href="#scene-03" data-nav-scene="03" class="nav-link font-body text-body-sm text-stone-muted hover:text-stone transition-colors duration-200">Interests</a>
+        <a href="#scene-04" data-nav-scene="04" class="nav-link font-body text-body-sm text-stone-muted hover:text-stone transition-colors duration-200">Connect</a>
+        <span id="scene-counter" class="font-mono text-mono-sm text-sage pl-3 border-l border-sage-dim/40">01 / 04</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Continuous Spatial Foreground -->
+  <main class="relative z-10 pointer-events-none">
+
+    <!-- SCENE 01 — THE ENTRANCE (Sculpture occupies open right 3D space; no flat SVG) -->
+    <section id="scene-01" data-scene="01" class="min-h-[1024px] max-w-[1200px] mx-auto px-8 pt-36 pb-24 grid grid-cols-12 items-center" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="col-span-7 flex flex-col gap-7 pointer-events-auto">
+        <div class="mask-line">
+          <div class="mask-reveal-1 flex items-center gap-4">
+            <span class="font-mono text-mono-sm text-sage">01 // THE ENTRANCE</span>
+            <span class="font-mono text-mono-sm text-stone-muted">[College] AWS Group · Founding member</span>
+          </div>
+        </div>
+
+        <h1 class="font-display text-display-xl text-stone">
+          <span class="mask-line"><span class="mask-reveal-1 block">[YOUR NAME]</span></span>
+          <span class="mask-line"><span class="mask-reveal-2 block text-sage">Curiosity drives me.</span></span>
+          <span class="mask-line"><span class="mask-reveal-3 block">Building is how I explore.</span></span>
+        </h1>
+
+        <div class="mask-line">
+          <p class="mask-reveal-4 font-body text-body-lg text-stone-muted max-w-lg text-pretty">
+            Exploring technology, understanding complex systems and turning ideas into meaningful experiences.
+          </p>
+        </div>
+
+        <div class="mask-line pt-4">
+          <a href="#scene-02" class="mask-reveal-4 group inline-flex items-center gap-3 font-body text-body-sm text-sage hover:text-stone transition-colors duration-200">
+            <span class="w-8 h-px bg-sage group-hover:w-12 transition-all duration-200"></span>
+            <span>Enter the space</span>
+            <span class="material-symbols-outlined text-body-md transition-transform duration-200 group-hover:translate-y-0.5" aria-hidden="true">south</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Open 3D Exhibition Space for the Hero Sculpture -->
+      <div class="col-span-5 flex flex-col items-end justify-end self-end pb-8">
+        <span class="font-mono text-mono-sm text-stone-muted">SCULPTURE 01 // Z +00.0</span>
+      </div>
+    </section>
+
+    <!-- SCENE 02 — WHO I AM (Depth-layered spatial placement, NO two-column box) -->
+    <section id="scene-02" data-scene="02" class="min-h-[1024px] max-w-[1200px] mx-auto px-8 py-32 flex flex-col justify-between gap-24" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Foreground Depth Layer (Left) -->
+      <div class="max-w-2xl flex flex-col gap-5 pointer-events-auto" data-depth="0.15">
+        <span class="font-mono text-mono-sm text-sage">02 // WHO I AM</span>
+        <h2 class="font-display text-display-lg text-stone text-balance">
+          I understand systems best by building them from the inside out.
+        </h2>
+      </div>
+
+      <!-- Midground Depth Layer (Asymmetric Right Offset) -->
+      <div class="self-end max-w-md flex flex-col gap-5 pointer-events-auto" data-depth="0.3">
+        <span class="font-mono text-mono-sm text-sage">LEARNING IN MOTION</span>
+        <p class="font-body text-body-lg text-stone text-pretty">
+          I am a student developer drawn to how cloud infrastructure, software engineering, and intelligent systems fit together.
+        </p>
+        <p class="font-body text-body-md text-stone-muted text-pretty">
+          Every project begins as a question about architecture or coordination—and grows through experimentation, testing, and refinement.
+        </p>
+      </div>
+
+      <!-- Deep Background Layer (Lower Left Whisper) -->
+      <div class="max-w-sm flex flex-col gap-2 pointer-events-auto" data-depth="0.45">
+        <span class="font-mono text-mono-sm text-stone-muted">COMMUNITY // Z -18.0</span>
+        <p class="font-body text-body-sm text-stone-muted text-pretty">
+          Founding member of my college&#39;s AWS group—exploring cloud fundamentals and system design alongside curious peers.
+        </p>
+      </div>
+    </section>
+
+    <!-- SCENE 03 — WHAT I EXPLORE (5 Unboxed Spatial Anchors paired with 5 Interactive 3D Sculptures) -->
+    <section id="scene-03" data-scene="03" class="min-h-[1024px] max-w-[1200px] mx-auto px-8 py-32 flex flex-col justify-between gap-16" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-end justify-between pointer-events-auto">
+        <div class="flex flex-col gap-3 max-w-xl">
+          <span class="font-mono text-mono-sm text-sage">03 // WHAT I EXPLORE</span>
+          <h2 class="font-display text-display-lg text-stone text-balance">
+            Five spaces of inquiry.
+          </h2>
+        </div>
+        <span class="font-mono text-mono-sm text-stone-muted">HOVER OR SELECT A FORM // Z -38.0</span>
+      </div>
+
+      <!-- Asymmetrical Spatial Typography Field (Zero rectangular cards) -->
+      <div class="grid grid-cols-12 gap-y-14 gap-x-8 items-start pointer-events-auto">
+        <!-- 01 Cloud Computing -->
+        <button type="button" data-interest="cloud" class="interest-anchor is-active col-span-5 col-start-1 text-left flex flex-col gap-2 focus-visible:outline-none">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-mono-sm text-sage">01</span>
+            <span class="h-px w-6 bg-sage"></span>
+            <span class="font-mono text-mono-sm text-stone-muted">EXPLORING</span>
+          </div>
+          <h3 class="font-display text-headline-md text-stone">Cloud Computing &amp; Architecture</h3>
+          <p class="interest-detail font-body text-body-sm text-stone-muted max-w-sm text-pretty">
+            Stateless services, request lifecycles, and AWS fundamentals explored with my college&#39;s AWS group.
+          </p>
+        </button>
+
+        <!-- 02 Artificial Intelligence & ML -->
+        <button type="button" data-interest="aiml" class="interest-anchor col-span-5 col-start-7 mt-10 text-left flex flex-col gap-2 focus-visible:outline-none">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-mono-sm text-sage">02</span>
+            <span class="h-px w-6 bg-sage-dim"></span>
+            <span class="font-mono text-mono-sm text-stone-muted">CURRENTLY LEARNING</span>
+          </div>
+          <h3 class="font-display text-headline-md text-stone">Artificial Intelligence &amp; ML</h3>
+          <p class="interest-detail font-body text-body-sm text-stone-muted max-w-sm text-pretty">
+            Model behavior, structured prompt-tool workflows, and Python automation for dependable systems.
+          </p>
+        </button>
+
+        <!-- 03 Software Engineering -->
+        <button type="button" data-interest="swe" class="interest-anchor col-span-4 col-start-2 text-left flex flex-col gap-2 focus-visible:outline-none">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-mono-sm text-sage">03</span>
+            <span class="h-px w-6 bg-sage-dim"></span>
+            <span class="font-mono text-mono-sm text-stone-muted">BUILT &amp; TESTED</span>
+          </div>
+          <h3 class="font-display text-headline-md text-stone">Software Engineering</h3>
+          <p class="interest-detail font-body text-body-sm text-stone-muted max-w-sm text-pretty">
+            Modular TypeScript and Node.js backends with clean boundaries and predictable state.
+          </p>
+        </button>
+
+        <!-- 04 Multi-Agent Systems -->
+        <button type="button" data-interest="agents" class="interest-anchor col-span-5 col-start-8 mt-6 text-left flex flex-col gap-2 focus-visible:outline-none">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-mono-sm text-sage">04</span>
+            <span class="h-px w-6 bg-sage-dim"></span>
+            <span class="font-mono text-mono-sm text-stone-muted">IN PROGRESS</span>
+          </div>
+          <h3 class="font-display text-headline-md text-stone">Multi-Agent Systems</h3>
+          <p class="interest-detail font-body text-body-sm text-stone-muted max-w-sm text-pretty">
+            TEAM HQ—coordinator and specialist delegation patterns built around human approval checkpoints.
+          </p>
+        </button>
+
+        <!-- 05 Experimental Product Development -->
+        <button type="button" data-interest="product" class="interest-anchor col-span-6 col-start-4 mt-4 text-left flex flex-col gap-2 focus-visible:outline-none">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-mono-sm text-sage">05</span>
+            <span class="h-px w-6 bg-sage-dim"></span>
+            <span class="font-mono text-mono-sm text-stone-muted">EXPLORING</span>
+          </div>
+          <h3 class="font-display text-headline-md text-stone">Experimental Product Development</h3>
+          <p class="interest-detail font-body text-body-sm text-stone-muted max-w-sm text-pretty">
+            MathShorts Python and Manim automation—turning curiosity into working prototypes.
+          </p>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 04 — THE FORWARD DIRECTION (Open Architectural Horizon) -->
+    <section id="scene-04" data-scene="04" class="min-h-[1024px] max-w-[1200px] mx-auto px-8 py-36 flex flex-col justify-center gap-10" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="max-w-3xl flex flex-col gap-7 pointer-events-auto">
+        <span class="font-mono text-mono-sm text-sage">04 // THE FORWARD DIRECTION</span>
+
+        <h2 class="font-display text-display-xl text-stone text-balance">
+          Still exploring.<br>
+          Always building.<br>
+          <span class="text-sage">Never finished learning.</span>
+        </h2>
+
+        <p class="font-body text-body-lg text-stone-muted max-w-xl text-pretty">
+          Moving toward cloud-native AI systems, multi-agent coordination, and thoughtful software craft. Always glad to connect with fellow builders.
+        </p>
+
+        <div class="pt-4 flex flex-wrap items-center gap-10">
+          <a href="mailto:[email-placeholder]" class="group inline-flex items-center gap-2 font-body text-body-md text-stone hover:text-sage transition-colors duration-200">
+            <span class="underline underline-offset-4 decoration-sage-dim group-hover:decoration-sage">[Email placeholder]</span>
+            <span class="material-symbols-outlined text-body-md text-sage transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">arrow_outward</span>
+          </a>
+          <a href="#linkedin-placeholder" class="group inline-flex items-center gap-2 font-body text-body-md text-stone hover:text-sage transition-colors duration-200">
+            <span class="underline underline-offset-4 decoration-sage-dim group-hover:decoration-sage">[LinkedIn placeholder]</span>
+            <span class="material-symbols-outlined text-body-md text-sage transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">arrow_outward</span>
+          </a>
+          <a href="#github-placeholder" class="group inline-flex items-center gap-2 font-body text-body-md text-stone hover:text-sage transition-colors duration-200">
+            <span class="underline underline-offset-4 decoration-sage-dim group-hover:decoration-sage">[GitHub placeholder]</span>
+            <span class="material-symbols-outlined text-body-md text-sage transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">arrow_outward</span>
+          </a>
+        </div>
+
+        <span class="pt-10 font-mono text-mono-sm text-stone-muted">[YOUR NAME] · HORIZON Z -58.0</span>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    (function () {
+      var anchors = document.querySelectorAll('[data-interest]');
+      var activeInterest = 'cloud';
+      var interestKeys = ['cloud', 'aiml', 'swe', 'agents', 'product'];
+
+      function setActiveInterest(key) {
+        activeInterest = key;
+        anchors.forEach(function (el) {
+          var match = el.getAttribute('data-interest') === key;
+          el.classList.toggle('is-active', match);
+        });
+      }
+
+      anchors.forEach(function (el) {
+        var key = el.getAttribute('data-interest');
+        el.addEventListener('mouseenter', function () { setActiveInterest(key); });
+        el.addEventListener('focus', function () { setActiveInterest(key); });
+        el.addEventListener('click', function () { setActiveInterest(key); });
+      });
+
+      // Scene indicator tracking
+      var sceneCounter = document.getElementById('scene-counter');
+      var navLinks = document.querySelectorAll('.nav-link');
+      var scenes = document.querySelectorAll('[data-scene]');
+      if ('IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var id = entry.target.getAttribute('data-scene');
+              if (sceneCounter) sceneCounter.textContent = id + ' / 04';
+              navLinks.forEach(function (link) {
+                var active = link.getAttribute('data-nav-scene') === id;
+                link.classList.toggle('text-sage', active);
+                link.classList.toggle('text-stone-muted', !active);
+              });
+            }
+          });
+        }, { threshold: 0.42 });
+        scenes.forEach(function (s) { obs.observe(s); });
+      }
+
+      // Continuous 3D WebGL Architectural Exhibition (Three.js)
+      var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('midnight-forest-canvas');
+      if (typeof THREE === 'undefined' || !canvas) return;
+
+      try {
+        var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        var scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x17231f);
+        scene.fog = new THREE.FogExp2(0x17231f, 0.026);
+
+        var camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 160);
+        camera.position.set(0, 0.6, 10);
+
+        // Controlled Spatial Lighting
+        var ambient = new THREE.AmbientLight(0xd9d5c9, 0.42);
+        scene.add(ambient);
+
+        var keyLight = new THREE.DirectionalLight(0xd9d5c9, 1.35);
+        keyLight.position.set(7, 11, 9);
+        scene.add(keyLight);
+
+        var rimLight = new THREE.DirectionalLight(0x91a99a, 0.85);
+        rimLight.position.set(-8, 4, -6);
+        scene.add(rimLight);
+
+        var focusLight = new THREE.PointLight(0x91a99a, 1.8, 22);
+        focusLight.position.set(0, 1, -38);
+        scene.add(focusLight);
+
+        // Architectural Materials
+        var forestMat = new THREE.MeshStandardMaterial({ color: 0x1e2e29, roughness: 0.82, metalness: 0.18 });
+        var deepMat = new THREE.MeshStandardMaterial({ color: 0x101916, roughness: 0.9, metalness: 0.1 });
+        var stoneMat = new THREE.MeshStandardMaterial({ color: 0xd9d5c9, roughness: 0.65, metalness: 0.12 });
+        var sageWire = new THREE.MeshBasicMaterial({ color: 0x91a99a, wireframe: true, transparent: true, opacity: 0.32 });
+        var stoneWire = new THREE.MeshBasicMaterial({ color: 0xd9d5c9, wireframe: true, transparent: true, opacity: 0.16 });
+
+        // Continuous Architectural Floor Grid & Colonnade
+        var floorGrid = new THREE.GridHelper(120, 48, 0x5e7568, 0x1e2e29);
+        floorGrid.position.set(0, -3.6, -28);
+        floorGrid.material.transparent = true;
+        floorGrid.material.opacity = 0.28;
+        scene.add(floorGrid);
+
+        for (var c = 0; c < 12; c++) {
+          var colH = 9 + (c % 3) * 1.5;
+          var pillar = new THREE.Mesh(new THREE.BoxGeometry(0.18, colH, 0.6), deepMat);
+          var side = c % 2 === 0 ? -1 : 1;
+          pillar.position.set(side * (6.2 + (c % 2) * 1.4), 0.5, 2 - c * 5.6);
+          scene.add(pillar);
+        }
+
+        // SCENE 01: Original Hero Architectural Sculpture (nested rings + faceted core + tension rods)
+        var heroSculpture = new THREE.Group();
+        var core = new THREE.Mesh(new THREE.OctahedronGeometry(1.35, 0), forestMat);
+        var coreWire = new THREE.Mesh(new THREE.OctahedronGeometry(1.38, 0), sageWire);
+        var outerRing = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.045, 16, 80), stoneMat);
+        outerRing.rotation.x = Math.PI * 0.32;
+        var innerRing = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.025, 12, 64), sageWire);
+        innerRing.rotation.y = Math.PI * 0.25;
+        var spire = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 6.2, 8), stoneMat);
+        heroSculpture.add(core, coreWire, outerRing, innerRing, spire);
+        heroSculpture.position.set(3.4, 0.3, 0);
+        scene.add(heroSculpture);
+
+        // SCENE 02: Layered Architectural Depth Planes (Who I Am)
+        var aboutGroup = new THREE.Group();
+        var slabSpecs = [
+          { w: 0.14, h: 6.4, d: 3.2, x: -4.2, y: 0.4, z: -15 },
+          { w: 3.6, h: 0.12, d: 1.8, x: 2.6, y: 2.1, z: -18 },
+          { w: 0.14, h: 5.2, d: 2.6, x: 4.5, y: -0.6, z: -21 },
+          { w: 2.4, h: 3.4, d: 0.1, x: -1.8, y: -0.4, z: -23 }
+        ];
+        slabSpecs.forEach(function (s, idx) {
+          var m = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, s.d), idx === 1 ? stoneMat : forestMat);
+          m.position.set(s.x, s.y, s.z);
+          aboutGroup.add(m);
+        });
+        scene.add(aboutGroup);
+
+        // SCENE 03: Five Distinct 3D Sculptural Elements (What I Explore)
+        var interestMeshes = {};
+        var interestPositions = {
+          cloud: new THREE.Vector3(-2.8, 1.3, -36),
+          aiml: new THREE.Vector3(2.8, 1.1, -37.5),
+          swe: new THREE.Vector3(-2.4, -1.2, -39),
+          agents: new THREE.Vector3(2.5, -1.0, -40.5),
+          product: new THREE.Vector3(0.0, 0.1, -42)
+        };
+
+        // 1. Cloud: Stacked floating horizontal datum planes
+        var cloudGroup = new THREE.Group();
+        for (var l = 0; l < 3; l++) {
+          var layer = new THREE.Mesh(new THREE.BoxGeometry(1.7 - l * 0.25, 0.08, 1.7 - l * 0.25), l === 1 ? stoneMat : forestMat);
+          layer.position.y = (l - 1) * 0.42;
+          cloudGroup.add(layer);
+        }
+        cloudGroup.position.copy(interestPositions.cloud);
+        scene.add(cloudGroup);
+        interestMeshes.cloud = cloudGroup;
+
+        // 2. AI/ML: Nested icosahedral lattice
+        var aimlGroup = new THREE.Group();
+        aimlGroup.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.9, 0), sageWire));
+        aimlGroup.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 0), stoneMat));
+        aimlGroup.position.copy(interestPositions.aiml);
+        scene.add(aimlGroup);
+        interestMeshes.aiml = aimlGroup;
+
+        // 3. Software Engineering: Interlocking orthogonal beams
+        var sweGroup = new THREE.Group();
+        sweGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.22, 0.22), stoneMat));
+        sweGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.8, 0.22), forestMat));
+        sweGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 1.8), sageWire));
+        sweGroup.position.copy(interestPositions.swe);
+        scene.add(sweGroup);
+        interestMeshes.swe = sweGroup;
+
+        // 4. Multi-Agent Systems: Coordinator + 3 orbiting tetrahedra
+        var agentsGroup = new THREE.Group();
+        agentsGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), stoneMat));
+        for (var a = 0; a < 3; a++) {
+          var ang = (a / 3) * Math.PI * 2;
+          var sat = new THREE.Mesh(new THREE.TetrahedronGeometry(0.26, 0), sageWire);
+          sat.position.set(Math.cos(ang) * 1.15, Math.sin(ang) * 0.7, 0);
+          agentsGroup.add(sat);
+        }
+        agentsGroup.position.copy(interestPositions.agents);
+        scene.add(agentsGroup);
+        interestMeshes.agents = agentsGroup;
+
+        // 5. Experimental Product Dev: Stepped architectural prism
+        var prodGroup = new THREE.Group();
+        for (var p = 0; p < 4; p++) {
+          var step = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.7), p === 2 ? stoneMat : forestMat);
+          step.position.y = (p - 1.5) * 0.28;
+          step.rotation.y = p * 0.35;
+          prodGroup.add(step);
+        }
+        prodGroup.position.copy(interestPositions.product);
+        scene.add(prodGroup);
+        interestMeshes.product = prodGroup;
+
+        // SCENE 04: Open Architectural Horizon Portal
+        var horizonGroup = new THREE.Group();
+        var archRing = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.05, 16, 96), stoneWire);
+        var horizonPlane = new THREE.Mesh(new THREE.BoxGeometry(16, 0.06, 8), forestMat);
+        horizonPlane.position.y = -2.8;
+        horizonGroup.add(archRing, horizonPlane);
+        horizonGroup.position.set(0, 0.4, -58);
+        scene.add(horizonGroup);
+
+        var pointer = { x: 0, y: 0 };
+        window.addEventListener('pointermove', function (e) {
+          pointer.x = (e.clientX / window.innerWidth - 0.5) * 1.1;
+          pointer.y = -(e.clientY / window.innerHeight - 0.5) * 0.7;
+        }, { passive: true });
+
+        window.addEventListener('resize', function () {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        function renderFrame() {
+          var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          var progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+
+          // Continuous camera path through the 4 environments
+          var targetZ = 10 - progress * 60;
+          var targetX = Math.sin(progress * Math.PI * 1.4) * 1.2 + pointer.x * 0.55;
+          var targetY = 0.6 + pointer.y * 0.35;
+
+          // Subtle focus light & sculpture response for active interest
+          var targetPos = interestPositions[activeInterest];
+          if (targetPos) {
+            focusLight.position.x += (targetPos.x - focusLight.position.x) * 0.06;
+            focusLight.position.y += (targetPos.y - focusLight.position.y) * 0.06;
+            focusLight.position.z += (targetPos.z + 2 - focusLight.position.z) * 0.06;
+          }
+
+          interestKeys.forEach(function (k) {
+            var m = interestMeshes[k];
+            var base = interestPositions[k];
+            var isSel = k === activeInterest;
+            var goalZ = isSel ? base.z + 1.4 : base.z;
+            var goalScale = isSel ? 1.16 : 0.96;
+            m.position.z += (goalZ - m.position.z) * 0.07;
+            m.scale.x += (goalScale - m.scale.x) * 0.07;
+            m.scale.y = m.scale.x;
+            m.scale.z = m.scale.x;
+            if (!reducedMotion) {
+              m.rotation.y += isSel ? 0.004 : 0.0012;
+            }
+          });
+
+          if (reducedMotion) {
+            camera.position.set(targetX, targetY, targetZ);
+          } else {
+            camera.position.x += (targetX - camera.position.x) * 0.05;
+            camera.position.y += (targetY - camera.position.y) * 0.05;
+            camera.position.z += (targetZ - camera.position.z) * 0.06;
+
+            heroSculpture.rotation.y += (pointer.x * 0.25 - heroSculpture.rotation.y) * 0.03 + 0.0008;
+            heroSculpture.rotation.x += (pointer.y * 0.15 - heroSculpture.rotation.x) * 0.03;
+            innerRing.rotation.z += 0.001;
+          }
+
+          // Environmental lighting shift from entrance to open horizon
+          keyLight.intensity = 1.35 - progress * 0.25;
+          rimLight.intensity = 0.85 + progress * 0.35;
+
+          camera.lookAt(camera.position.x * 0.3, camera.position.y * 0.3, camera.position.z - 14);
+          renderer.render(scene, camera);
+
+          if (!reducedMotion) requestAnimationFrame(renderFrame);
+        }
+
+        renderFrame();
+        if (reducedMotion) {
+          window.addEventListener('scroll', renderFrame, { passive: true });
+        }
+      } catch (err) {}
+    })();
+  </script>
+
+
+</body></html>

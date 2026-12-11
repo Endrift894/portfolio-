@@ -44,3 +44,4 @@ describe("GET /api/health response shape", () => {
     expect(res.status).toBe(404);
   });
 });
+
